@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portafolio — Movimiento Armónico Simple | 2º Bachillerato</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Mono:wght@300;400;500&family=Crimson+Pro:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --bg2: #0f1318;
+    --surface: #141820;
+    --border: #1e2430;
+    --accent: #4ef0c0;
+    --accent2: #f06060;
+    --accent3: #f0c040;
+    --text: #dce8f0;
+    --muted: #6a7f90;
+    --white: #ffffff;
+    --glow: rgba(78,240,192,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Crimson Pro', serif;
+    font-size: 18px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* ─── GRID BACKGROUND ─── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(78,240,192,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(78,240,192,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2.5rem;
+    background: rgba(10,12,16,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-brand {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-decoration: none;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+
+  /* ─── HERO ─── */
+  .hero {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 8rem 4rem 4rem;
+    overflow: hidden;
+  }
+
+  .hero-content { position: relative; z-index: 2; max-width: 700px; }
+
+  .hero-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+  }
+
+  .hero-tag::before {
+    content: '';
+    width: 40px; height: 1px;
+    background: var(--accent);
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3rem, 7vw, 6rem);
+    font-weight: 900;
+    line-height: 1.0;
+    color: var(--white);
+    margin-bottom: 1rem;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin-bottom: 2.5rem;
+    font-weight: 300;
+    max-width: 500px;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 2.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .hero-meta span { color: var(--accent); display: block; font-size: 0.9rem; font-family: 'Crimson Pro', serif; }
+
+  /* ─── CANVAS OSCILLATOR ─── */
+  #hero-canvas {
+    position: absolute;
+    right: 0; top: 0;
+    width: 55%; height: 100%;
+    opacity: 0.7;
+  }
+
+  /* ─── SECTIONS ─── */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 5rem 4rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .section-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 1.5rem;
+    line-height: 1.15;
+  }
+
+  h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 0.7rem;
+    margin-top: 2rem;
+  }
+
+  p { margin-bottom: 1rem; color: var(--text); }
+
+  /* ─── TWO COL LAYOUT ─── */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .three-col {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 2rem;
+  }
+
+  /* ─── CARDS ─── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.8rem;
+    position: relative;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+  }
+
+  .card-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  .card h3 { margin-top: 0; }
+
+  .card p { font-size: 0.95rem; color: var(--muted); margin-bottom: 0; }
+
+  /* ─── FORMULA BOX ─── */
+  .formula-block {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    padding: 1.5rem 2rem;
+    margin: 1.5rem 0;
+    border-radius: 0 4px 4px 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.9rem;
+  }
+
+  .formula-block .formula-label {
+    font-size: 0.6rem;
+    color: var(--accent);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  .formula-block .formula-main {
+    font-size: 1.1rem;
+    color: var(--white);
+    margin-bottom: 0.3rem;
+  }
+
+  .formula-block .formula-desc {
+    font-family: 'Crimson Pro', serif;
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  /* ─── TABLE ─── */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    margin: 1.5rem 0;
+  }
+
+  .data-table th {
+    background: var(--surface);
+    color: var(--accent);
+    padding: 0.8rem 1rem;
+    text-align: left;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    font-size: 0.65rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .data-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .data-table tr:hover td { background: var(--surface); }
+
+  .formula-cell { color: var(--accent3); }
+  .unit-cell { color: var(--muted); font-style: italic; font-family: 'Crimson Pro', serif; font-size: 0.9rem; }
+
+  /* ─── CANVAS WRAPPERS ─── */
+  .canvas-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 1.5rem;
+    margin: 1.5rem 0;
+  }
+
+  .canvas-wrap canvas {
+    width: 100%;
+    display: block;
+    border-radius: 2px;
+  }
+
+  .canvas-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    color: var(--muted);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-top: 0.7rem;
+    text-align: center;
+  }
+
+  /* ─── HIGHLIGHT BOX ─── */
+  .highlight {
+    background: linear-gradient(135deg, rgba(78,240,192,0.08), rgba(78,240,192,0.02));
+    border: 1px solid rgba(78,240,192,0.25);
+    border-radius: 4px;
+    padding: 1.5rem 2rem;
+    margin: 1.5rem 0;
+  }
+
+  .highlight p { margin-bottom: 0; }
+
+  /* ─── WARNING BOX ─── */
+  .warning {
+    background: linear-gradient(135deg, rgba(240,192,64,0.08), transparent);
+    border: 1px solid rgba(240,192,64,0.25);
+    border-radius: 4px;
+    padding: 1.2rem 1.8rem;
+    margin: 1.5rem 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--accent3);
+  }
+
+  .warning::before { content: '⚠ '; }
+
+  /* ─── PENDULUM ANIMATION ─── */
+  #pendulum-canvas { background: transparent; }
+
+  /* ─── ENERGY GRAPH ─── */
+  #energy-canvas { background: transparent; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2.5rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    z-index: 1;
+    position: relative;
+  }
+
+  footer a { color: var(--accent); text-decoration: none; }
+
+  /* ─── SCROLL REVEAL ─── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ─── ACCENT DIVIDER ─── */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    margin: 2rem 0;
+    width: 120px;
+  }
+
+  /* ─── PHASE BADGE ─── */
+  .badge {
+    display: inline-block;
+    background: rgba(78,240,192,0.12);
+    border: 1px solid rgba(78,240,192,0.3);
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 2px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-right: 0.4rem;
+  }
+
+  .badge-red {
+    background: rgba(240,96,96,0.12);
+    border-color: rgba(240,96,96,0.3);
+    color: var(--accent2);
+  }
+
+  .badge-yellow {
+    background: rgba(240,192,64,0.12);
+    border-color: rgba(240,192,64,0.3);
+    color: var(--accent3);
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem; }
+    .nav-links { display: none; }
+    section { padding: 3rem 1.5rem; }
+    .hero { padding: 7rem 1.5rem 3rem; }
+    .two-col, .three-col { grid-template-columns: 1fr; gap: 1.5rem; }
+    #hero-canvas { display: none; }
+    footer { flex-direction: column; gap: 1rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">MAS · Física · 2º Bach</div>
+  <ul class="nav-links">
+    <li><a href="#descripcion">Descripción</a></li>
+    <li><a href="#cinematica">Cinemática</a></li>
+    <li><a href="#dinamica">Dinámica</a></li>
+    <li><a href="#energia">Energía</a></li>
+    <li><a href="#ejemplos">Ejemplos</a></li>
+    <li><a href="#anexos">Anexos</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-content">
+    <div class="hero-tag">Portafolio · Física 2º Bachillerato · 2024</div>
+    <h1>Movimiento<br><em>Armónico</em><br>Simple</h1>
+    <p class="hero-sub">Un estudio completo del oscilador armónico: cinemática, dinámica, energía y sistemas físicos reales.</p>
+    <div class="hero-meta">
+      <div><span>x(t) = A·cos(ωt + φ₀)</span>Ecuación de posición</div>
+      <div><span>F = −kx</span>Fuerza recuperadora</div>
+      <div><span>Em = ½kA²</span>Energía mecánica</div>
+    </div>
+  </div>
+  <canvas id="hero-canvas"></canvas>
+</div>
+
+<!-- SECCIÓN 1: DESCRIPCIÓN -->
+<section id="descripcion">
+  <div class="reveal">
+    <div class="section-number">01 — Descripción</div>
+    <h2>El Movimiento Oscilatorio</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="two-col">
+    <div class="reveal">
+      <p>Se denomina <strong>Movimiento Vibratorio Armónico Simple (MAS)</strong> al movimiento de cualquier sistema —mecánico, eléctrico u otro— que, al ser desplazado de su <em>posición de equilibrio</em>, regresa a ella describiendo <strong>oscilaciones sinusoidales</strong>.</p>
+      <p>El MAS es el modelo más fundamental de oscilación y sirve de base para el estudio de las ondas. Lo que caracteriza esencialmente un MAS es que la <strong>aceleración es proporcional a la elongación</strong> y de signo opuesto.</p>
+      <div class="highlight">
+        <p>💡 Se asume un <strong>oscilador ideal sin pérdidas</strong>: sin rozamiento, el movimiento sería indefinido en el tiempo.</p>
+      </div>
+    </div>
+    <div class="reveal">
+      <h3>Magnitudes fundamentales</h3>
+      <table class="data-table">
+        <thead>
+          <tr><th>Magnitud</th><th>Símbolo</th><th>Fórmula</th><th>Unidad SI</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Periodo</td><td>T</td><td class="formula-cell">—</td><td class="unit-cell">s</td></tr>
+          <tr><td>Frecuencia</td><td>f</td><td class="formula-cell">f = 1/T</td><td class="unit-cell">Hz (s⁻¹)</td></tr>
+          <tr><td>Frec. angular</td><td>ω</td><td class="formula-cell">ω = 2πf</td><td class="unit-cell">rad/s</td></tr>
+          <tr><td>Elongación</td><td>x</td><td class="formula-cell">x(t)</td><td class="unit-cell">m</td></tr>
+          <tr><td>Amplitud</td><td>A</td><td class="formula-cell">x_máx</td><td class="unit-cell">m</td></tr>
+          <tr><td>Fase inicial</td><td>φ₀</td><td class="formula-cell">—</td><td class="unit-cell">rad</td></tr>
+          <tr><td>Constante elástica</td><td>k</td><td class="formula-cell">k = mω²</td><td class="unit-cell">N/m</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="reveal">
+    <div class="canvas-wrap">
+      <canvas id="wave-canvas" height="140"></canvas>
+      <div class="canvas-label">Posición x(t) = A·cos(ωt) — oscilograma del MAS ideal</div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 2: CINEMÁTICA -->
+<section id="cinematica">
+  <div class="reveal">
+    <div class="section-number">02 — Cinemática</div>
+    <h2>Posición, Velocidad<br>y Aceleración</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="two-col">
+    <div class="reveal">
+      <p>El MAS puede introducirse como la <strong>proyección de un Movimiento Circular Uniforme (MCU)</strong> sobre un eje. La fase ωt+φ₀ es el ángulo del vector posición en el MCU.</p>
+
+      <div class="formula-block">
+        <div class="formula-label">Posición</div>
+        <div class="formula-main">x(t) = A·cos(ωt + φ₀)</div>
+        <div class="formula-desc">Elongación en función del tiempo</div>
+      </div>
+
+      <div class="formula-block">
+        <div class="formula-label">Velocidad — en función del tiempo</div>
+        <div class="formula-main">v(t) = −A·ω·sen(ωt + φ₀)</div>
+        <div class="formula-desc">Derivada de la posición respecto al tiempo</div>
+      </div>
+
+      <div class="formula-block">
+        <div class="formula-label">Velocidad — en función de la elongación</div>
+        <div class="formula-main">v(x) = ±ω·√(A² − x²)</div>
+        <div class="formula-desc">Máxima en x=0, nula en x=±A</div>
+      </div>
+
+      <div class="formula-block">
+        <div class="formula-label">Aceleración — en función del tiempo</div>
+        <div class="formula-main">a(t) = −A·ω²·cos(ωt + φ₀)</div>
+        <div class="formula-desc">Proporcional y contraria a la posición</div>
+      </div>
+
+      <div class="formula-block">
+        <div class="formula-label">Aceleración — en función de la elongación</div>
+        <div class="formula-main">a(x) = −ω²·x</div>
+        <div class="formula-desc">Definición fundamental del MAS</div>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <div class="canvas-wrap">
+        <canvas id="xva-canvas" height="260"></canvas>
+        <div class="canvas-label">x(t), v(t) y a(t) — desfases entre posición, velocidad y aceleración</div>
+      </div>
+
+      <h3>Fase y Fase Inicial</h3>
+      <p>La <strong>fase</strong> es el argumento completo ωt+φ₀ de la función trigonométrica (en radianes). La <strong>fase inicial φ₀</strong> determina el estado del oscilador en t=0:</p>
+      <ul style="margin-left: 1.5rem; color: var(--text); font-size: 0.95rem;">
+        <li style="margin-bottom:0.5rem">Si <span class="badge">coseno</span> y φ₀=0 → x(0)=+A (elongación máxima)</li>
+        <li style="margin-bottom:0.5rem">Si <span class="badge">seno</span> y φ₀=0 → x(0)=0 (posición de equilibrio)</li>
+        <li>cos(α) = sen(α + π/2) &nbsp;|&nbsp; sen(α) = cos(α − π/2)</li>
+      </ul>
+      <div class="warning">
+        Al calcular φ₀ con la calculadora, arccos o arcsen dan un único valor. Usa el <strong>signo de la velocidad</strong> para elegir entre los dos valores posibles dentro del periodo.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 3: DINÁMICA -->
+<section id="dinamica">
+  <div class="reveal">
+    <div class="section-number">03 — Dinámica</div>
+    <h2>Fuerzas Elásticas</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="two-col">
+    <div class="reveal">
+      <p>El MAS está originado por una <strong>fuerza recuperadora</strong>: fuerza conservativa que siempre tiende a llevar el cuerpo hacia la posición de equilibrio. El signo negativo indica que la fuerza se opone al desplazamiento.</p>
+      <p>Esta fuerza está descrita por la <strong>Ley de Hooke</strong>, aunque existen más sistemas físicos que la presentan (péndulo, circuito LC, etc.).</p>
+
+      <div class="formula-block">
+        <div class="formula-label">Segunda Ley de Newton en el MAS</div>
+        <div class="formula-main">F = −kx = ma</div>
+        <div class="formula-desc">Fuerza recuperadora proporcional a la elongación</div>
+      </div>
+
+      <div class="formula-block">
+        <div class="formula-label">Relación entre k, m y ω</div>
+        <div class="formula-main">k = mω²</div>
+        <div class="formula-desc">Constante elástica del oscilador</div>
+      </div>
+
+      <div class="highlight">
+        <p><strong>Visión cualitativa:</strong></p>
+        <p style="margin-bottom:0; font-size:0.95rem">
+          <span class="badge">x = ±A</span> v=0, |a| máx, |F| máx, Ec=0, Ep=máx<br>
+          <span class="badge-red badge">x = 0</span> |v| máx, a=0, F=0, Ec=máx, Ep=0
+        </p>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <div class="canvas-wrap">
+        <canvas id="force-canvas" height="220"></canvas>
+        <div class="canvas-label">Animación: fuerza recuperadora F = −kx sobre el oscilador</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 4: ENERGÍA -->
+<section id="energia">
+  <div class="reveal">
+    <div class="section-number">04 — Energía</div>
+    <h2>Energía Cinética<br>y Potencial</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="two-col">
+    <div class="reveal">
+      <p>En el oscilador ideal la <strong>energía mecánica total se conserva</strong>. Se produce un intercambio continuo entre energía cinética y potencial elástica, pero su suma permanece constante.</p>
+
+      <div class="formula-block">
+        <div class="formula-label">Energía Cinética</div>
+        <div class="formula-main">Ec = ½k(A² − x²) = ½kA²·sen²(ωt+φ₀)</div>
+        <div class="formula-desc">Máxima en x=0 · Nula en x=±A</div>
+      </div>
+
+      <div class="formula-block">
+        <div class="formula-label">Energía Potencial Elástica</div>
+        <div class="formula-main">Ep = ½kx² = ½kA²·cos²(ωt+φ₀)</div>
+        <div class="formula-desc">Máxima en x=±A · Nula en x=0</div>
+      </div>
+
+      <div class="formula-block">
+        <div class="formula-label">Energía Mecánica Total (constante)</div>
+        <div class="formula-main">Em = Ec + Ep = ½kA²</div>
+        <div class="formula-desc">Depende solo de la amplitud y la constante elástica</div>
+      </div>
+
+      <div class="highlight">
+        <p>La energía mecánica es proporcional al cuadrado de la amplitud: <strong>si A se duplica, Em se cuadruplica</strong>.</p>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <div class="canvas-wrap">
+        <canvas id="energy-canvas" height="260"></canvas>
+        <div class="canvas-label">Ec (verde), Ep (rojo) y Em (amarillo) vs. elongación x</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 5: EJEMPLOS -->
+<section id="ejemplos">
+  <div class="reveal">
+    <div class="section-number">05 — Sistemas físicos</div>
+    <h2>Ejemplos de Oscilaciones</h2>
+    <div class="divider"></div>
+  </div>
+
+  <!-- Muelle horizontal -->
+  <div class="reveal" style="margin-bottom: 3rem;">
+    <h3>5.1 Muelle / Resorte</h3>
+    <div class="two-col">
+      <div>
+        <p>El sistema más habitual: una masa unida al extremo de un muelle ideal (sin masa) sobre superficie horizontal sin rozamiento. La elongación es la posición del extremo libre del muelle.</p>
+
+        <h3 style="font-size:1rem; color: var(--accent3); margin-top:1.5rem">5.1.1 Muelle vertical</h3>
+        <p>Cuando la masa cuelga de un muelle vertical, el equilibrio se da cuando el peso iguala la fuerza elástica:</p>
+        <div class="formula-block">
+          <div class="formula-label">Equilibrio muelle vertical</div>
+          <div class="formula-main">mg = kl  →  k = mg/l</div>
+          <div class="formula-desc">l = deformación en la posición de equilibrio</div>
+        </div>
+        <p>La masa <strong>sí describe un MAS</strong> respecto a la posición de equilibrio (peso + elástica se anulan), y la fuerza sigue siendo proporcional a la elongación.</p>
+
+        <h3 style="font-size:1rem; color: var(--accent3); margin-top:1.5rem">5.1.2 Determinar k experimentalmente</h3>
+        <p><span class="badge">Estático</span> Medir F y Δx &nbsp;|&nbsp; <span class="badge-yellow badge">Dinámico</span> Medir m y ω</p>
+      </div>
+      <div>
+        <div class="canvas-wrap">
+          <canvas id="spring-canvas" height="220"></canvas>
+          <div class="canvas-label">Animación: masa-resorte en oscilación</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Péndulo -->
+  <div class="reveal">
+    <h3>5.2 Péndulo Simple</h3>
+    <div class="two-col">
+      <div>
+        <p>Idealización: masa puntual colgada de un hilo inextensible y sin masa. La masa describe un arco con dos fuerzas: <strong>peso y tensión</strong>.</p>
+        <p>Para <strong>ángulos pequeños</strong> (θ &lt; 14°, error &lt; 1%), se utiliza la aproximación sen θ ≈ θ, y el sistema se comporta como un MAS:</p>
+
+        <div class="formula-block">
+          <div class="formula-label">Frecuencia angular del péndulo</div>
+          <div class="formula-main">ω = √(g/L)</div>
+          <div class="formula-desc">No depende de la masa colgada</div>
+        </div>
+
+        <div class="formula-block">
+          <div class="formula-label">Periodo del péndulo simple</div>
+          <div class="formula-main">T = 2π·√(L/g)</div>
+          <div class="formula-desc">Solo depende de la longitud L y de g</div>
+        </div>
+
+        <div class="formula-block">
+          <div class="formula-label">Constante elástica equivalente</div>
+          <div class="formula-main">k = mg/L</div>
+        </div>
+
+        <h3 style="font-size:1rem; color: var(--accent3); margin-top:1.5rem">5.2.1 Medir g con un péndulo</h3>
+        <div class="formula-block">
+          <div class="formula-label">Gravedad experimental</div>
+          <div class="formula-main">g = 4π²·L / T²</div>
+          <div class="formula-desc">Medir T_total = n·T y calcular T ≈ T_total/n para reducir error</div>
+        </div>
+      </div>
+      <div>
+        <div class="canvas-wrap">
+          <canvas id="pendulum-canvas" height="280"></canvas>
+          <div class="canvas-label">Animación: péndulo simple (aproximación de ángulo pequeño)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECCIÓN 6: ANEXOS -->
+<section id="anexos">
+  <div class="reveal">
+    <div class="section-number">06 — Anexos</div>
+    <h2>Otros Osciladores<br>y Temas Avanzados</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="reveal">
+    <h3>6.1 Otros ejemplos de MAS</h3>
+    <div class="three-col">
+      <div class="card">
+        <span class="card-icon">🌍</span>
+        <h3>Túnel a través de la Tierra</h3>
+        <p>Un objeto cayendo por un túnel rectilíneo que atraviese la Tierra por su centro (sin rozamiento) realizaría un MAS.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🌊</span>
+        <h3>Cuerpo flotante</h3>
+        <p>Un sólido en equilibrio flotante sumergido una distancia A y liberado oscilará describiendo un MAS.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🍾</span>
+        <h3>Bola en botella (Rüchardt)</h3>
+        <p>Una bola que cierra herméticamente una botella: la presión interna actúa como fuerza recuperadora (método de Rüchardt).</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">⚡</span>
+        <h3>Circuito LC</h3>
+        <p>Un condensador cargado conectado a una bobina: la tensión oscila como<br>V(t) = V₀cos(ωt+φ) con ω = 1/√LC.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">🕰️</span>
+        <h3>Resorte espiral</h3>
+        <p>Mecanismo de los relojes de cuerda: el resorte espiral actúa como oscilador armónico que regula el movimiento.</p>
+      </div>
+      <div class="card">
+        <span class="card-icon">⚽</span>
+        <h3>Esfera en semicircunferencia</h3>
+        <p>Una esfera rodando sin rozamiento en el interior de una cubeta semicircular describe un MAS para pequeñas amplitudes.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal" style="margin-top: 3rem;">
+    <h3>6.2 Oscilaciones No Ideales</h3>
+    <div class="two-col">
+      <div>
+        <p>En la realidad siempre existen pérdidas de energía (rozamiento, resistencia eléctrica…), lo que da lugar a <strong>oscilaciones amortiguadas</strong>. Según la magnitud del amortiguamiento:</p>
+        <div class="three-col" style="margin-top: 1rem;">
+          <div class="card" style="text-align:center; padding: 1rem;">
+            <span class="badge-red badge" style="display:block; margin-bottom:0.5rem">Débil</span>
+            <p style="font-size:0.85rem">Oscila con amplitud decreciente exponencialmente</p>
+          </div>
+          <div class="card" style="text-align:center; padding: 1rem;">
+            <span class="badge-yellow badge" style="display:block; margin-bottom:0.5rem">Crítico</span>
+            <p style="font-size:0.85rem">Regresa al equilibrio en el menor tiempo sin oscilar</p>
+          </div>
+          <div class="card" style="text-align:center; padding: 1rem;">
+            <span class="badge" style="display:block; margin-bottom:0.5rem">Fuerte</span>
+            <p style="font-size:0.85rem">Regresa lentamente al equilibrio sin oscilar</p>
+          </div>
+        </div>
+        <p style="margin-top:1rem">Las <strong>oscilaciones forzadas</strong> y el fenómeno de <strong>resonancia</strong> se estudian en el bloque de Ondas de 2º Bachillerato.</p>
+      </div>
+      <div>
+        <div class="canvas-wrap">
+          <canvas id="damped-canvas" height="180"></canvas>
+          <div class="canvas-label">Oscilación amortiguada — amplitud decreciente exponencialmente</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabla resumen final -->
+  <div class="reveal" style="margin-top:3rem">
+    <h3>Tabla Resumen — Fórmulas del MAS</h3>
+    <table class="data-table">
+      <thead>
+        <tr><th>Concepto</th><th>Expresión temporal</th><th>Expresión vs. elongación</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Posición</td><td class="formula-cell">x(t) = A·cos(ωt + φ₀)</td><td class="formula-cell">—</td></tr>
+        <tr><td>Velocidad</td><td class="formula-cell">v(t) = −Aω·sen(ωt + φ₀)</td><td class="formula-cell">v = ±ω√(A²−x²)</td></tr>
+        <tr><td>Aceleración</td><td class="formula-cell">a(t) = −Aω²·cos(ωt + φ₀)</td><td class="formula-cell">a = −ω²x</td></tr>
+        <tr><td>Fuerza</td><td class="formula-cell">F = −kx = ma</td><td class="formula-cell">k = mω²</td></tr>
+        <tr><td>Energía cinética</td><td class="formula-cell">Ec = ½kA²·sen²(ωt+φ₀)</td><td class="formula-cell">Ec = ½k(A²−x²)</td></tr>
+        <tr><td>Energía potencial</td><td class="formula-cell">Ep = ½kA²·cos²(ωt+φ₀)</td><td class="formula-cell">Ep = ½kx²</td></tr>
+        <tr><td>Energía mecánica</td><td class="formula-cell" colspan="2">Em = ½kA² = constante</td></tr>
+        <tr><td>Periodo péndulo</td><td class="formula-cell" colspan="2">T = 2π√(L/g)</td></tr>
+        <tr><td>Periodo muelle</td><td class="formula-cell" colspan="2">T = 2π√(m/k) = 2π/ω</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>Física · 2º Bachillerato · Movimiento Armónico Simple</div>
+  <div>Fuente: <a href="https://www.fiquipedia.es" target="_blank">fiquipedia.es</a> — E. Enrique · Rev. 2023</div>
+  <div>Portafolio — Curso 2023–2024</div>
+</footer>
+
+<script>
+// ─── UTILITIES ───────────────────────────────────────────
+const clr = {
+  accent: '#4ef0c0',
+  red: '#f06060',
+  yellow: '#f0c040',
+  muted: '#3a4a55',
+  text: '#dce8f0',
+  surface: '#141820',
+  white: '#ffffff'
+};
+
+function setupCanvas(id) {
+  const canvas = document.getElementById(id);
+  if (!canvas) return null;
+  const ctx = canvas.getContext('2d');
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width - 48;
+  canvas.height = parseInt(canvas.getAttribute('height'));
+  return { canvas, ctx };
+}
+
+function drawAxes(ctx, w, h, px, py) {
+  ctx.strokeStyle = clr.muted;
+  ctx.lineWidth = 0.8;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, h); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(w, py); ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+// ─── HERO CANVAS ─────────────────────────────────────────
+(function heroCanvas() {
+  const canvas = document.getElementById('hero-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let t = 0;
+
+  function resize() {
+    canvas.width = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function draw() {
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+
+    const cx = W / 2, cy = H / 2;
+    const R = Math.min(W, H) * 0.28;
+    const omega = 0.7;
+
+    // Draw MCU circle
+    ctx.strokeStyle = 'rgba(78,240,192,0.12)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(cx - W * 0.1, cy, R, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Rotating vector
+    const angle = omega * t;
+    const vx = cx - W * 0.1 + R * Math.cos(angle);
+    const vy = cy + R * Math.sin(angle);
+
+    ctx.strokeStyle = 'rgba(78,240,192,0.5)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(cx - W * 0.1, cy);
+    ctx.lineTo(vx, vy);
+    ctx.stroke();
+
+    // Projection dot on x-axis
+    ctx.fillStyle = clr.accent;
+    ctx.beginPath();
+    ctx.arc(vx, cy, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Dashed projection
+    ctx.strokeStyle = 'rgba(78,240,192,0.3)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(vx, vy);
+    ctx.lineTo(vx, cy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Moving dot on circle
+    ctx.fillStyle = 'rgba(78,240,192,0.8)';
+    ctx.beginPath();
+    ctx.arc(vx, vy, 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Sine wave on right
+    const waveX0 = cx - W * 0.1 + R + 30;
+    const waveW = W - waveX0 - 20;
+    ctx.strokeStyle = clr.accent;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i <= waveW; i++) {
+      const phase = angle - (i / waveW) * 2.5 * Math.PI;
+      const y = cy + R * Math.cos(phase);
+      if (i === 0) ctx.moveTo(waveX0 + i, y);
+      else ctx.lineTo(waveX0 + i, y);
+    }
+    ctx.stroke();
+
+    // Current point on wave
+    ctx.fillStyle = clr.accent;
+    ctx.beginPath();
+    ctx.arc(waveX0, cy + R * Math.cos(angle), 6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Horizontal dashed connector
+    ctx.strokeStyle = 'rgba(78,240,192,0.3)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3, 5]);
+    ctx.beginPath();
+    ctx.moveTo(vx, cy);
+    ctx.lineTo(waveX0, cy + R * Math.cos(angle));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    t += 0.016;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ─── WAVE CANVAS (oscilograma) ───────────────────────────
+(function waveGraph() {
+  const c = setupCanvas('wave-canvas');
+  if (!c) return;
+  const { canvas, ctx } = c;
+  const W = canvas.width, H = canvas.height;
+  const A = H * 0.35, cy = H / 2;
+
+  drawAxes(ctx, W, H, 40, cy);
+
+  // Labels
+  ctx.fillStyle = clr.muted;
+  ctx.font = "11px 'DM Mono', monospace";
+  ctx.fillText('x(t)', 8, 14);
+  ctx.fillText('t', W - 15, cy - 8);
+  ctx.fillStyle = clr.accent;
+  ctx.fillText('+A', 10, cy - A + 15);
+  ctx.fillStyle = clr.red;
+  ctx.fillText('−A', 10, cy + A + 4);
+
+  // x(t) = A cos(wt)
+  ctx.strokeStyle = clr.accent;
+  ctx.lineWidth = 2.5;
+  ctx.shadowColor = clr.accent;
+  ctx.shadowBlur = 6;
+  ctx.beginPath();
+  for (let i = 40; i < W; i++) {
+    const phase = ((i - 40) / (W - 50)) * 4 * Math.PI;
+    const y = cy - A * Math.cos(phase);
+    i === 40 ? ctx.moveTo(i, y) : ctx.lineTo(i, y);
+  }
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Period markers
+  const periods = [40 + (W-50)/2, 40 + (W-50)];
+  ctx.strokeStyle = 'rgba(240,192,64,0.4)';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([3,3]);
+  periods.forEach(px => {
+    ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke();
+  });
+  ctx.setLineDash([]);
+  ctx.fillStyle = clr.yellow;
+  ctx.font = "10px 'DM Mono'";
+  ctx.fillText('T', 40 + (W-50)/4*3 - 6, cy - A - 6);
+})();
+
+// ─── XVA CANVAS ─────────────────────────────────────────
+(function xvaGraph() {
+  const c = setupCanvas('xva-canvas');
+  if (!c) return;
+  const { canvas, ctx } = c;
+  const W = canvas.width, H = canvas.height;
+  const cy = H / 2, A = H * 0.38;
+
+  drawAxes(ctx, W, H, 40, cy);
+
+  const colors = [clr.accent, clr.yellow, clr.red];
+  const labels = ['x(t) = A·cos(ωt)', 'v(t) = −Aω·sen(ωt)', 'a(t) = −Aω²·cos(ωt)'];
+  const funcs = [
+    x => Math.cos(x),
+    x => -Math.sin(x),
+    x => -Math.cos(x)
+  ];
+
+  funcs.forEach((fn, i) => {
+    ctx.strokeStyle = colors[i];
+    ctx.lineWidth = i === 0 ? 2.5 : 1.8;
+    ctx.globalAlpha = i === 0 ? 1 : 0.7;
+    ctx.shadowColor = colors[i];
+    ctx.shadowBlur = i === 0 ? 5 : 0;
+    ctx.beginPath();
+    for (let px = 40; px < W - 10; px++) {
+      const phase = ((px - 40) / (W - 50)) * 4 * Math.PI;
+      const y = cy - A * 0.8 * fn(phase);
+      px === 40 ? ctx.moveTo(px, y) : ctx.lineTo(px, y);
+    }
+    ctx.stroke();
+  });
+
+  ctx.globalAlpha = 1;
+  ctx.shadowBlur = 0;
+
+  // Legend
+  labels.forEach((label, i) => {
+    ctx.fillStyle = colors[i];
+    ctx.font = "10px 'DM Mono', monospace";
+    ctx.fillRect(10, 10 + i * 18, 20, 2);
+    ctx.fillText(label, 36, 15 + i * 18);
+  });
+})();
+
+// ─── FORCE CANVAS ────────────────────────────────────────
+(function forceAnim() {
+  const c = setupCanvas('force-canvas');
+  if (!c) return;
+  const { canvas, ctx } = c;
+  const W = canvas.width, H = canvas.height;
+  const cx = W / 2, cy = H / 2 + 20;
+  const ballR = 16, A = W * 0.3;
+  let t = 0;
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Rail
+    ctx.strokeStyle = clr.muted;
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(20, cy); ctx.lineTo(W - 20, cy); ctx.stroke();
+
+    // Equilibrium
+    ctx.strokeStyle = 'rgba(78,240,192,0.3)';
+    ctx.setLineDash([4,4]);
+    ctx.beginPath(); ctx.moveTo(cx, cy - 50); ctx.lineTo(cx, cy + 40); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Amplitude markers
+    ctx.fillStyle = clr.muted;
+    ctx.font = "10px 'DM Mono'";
+    ctx.fillText('+A', cx + A - 8, cy + 35);
+    ctx.fillText('−A', cx - A - 8, cy + 35);
+    ctx.fillText('x=0', cx - 14, cy + 35);
+
+    const x = A * Math.cos(0.8 * t);
+    const ballX = cx + x;
+
+    // Spring (zigzag)
+    ctx.strokeStyle = clr.accent;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    const springStart = 20, springEnd = ballX - ballR;
+    const segs = 14;
+    ctx.moveTo(springStart, cy);
+    for (let s = 0; s <= segs; s++) {
+      const px = springStart + (springEnd - springStart) * (s / segs);
+      const py = cy + (s % 2 === 0 ? 0 : -12);
+      ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Force arrow
+    const F = -0.9 * x; // proportional
+    ctx.strokeStyle = clr.red;
+    ctx.fillStyle = clr.red;
+    ctx.lineWidth = 2.5;
+    if (Math.abs(F) > 3) {
+      ctx.beginPath();
+      ctx.moveTo(ballX, cy - ballR - 8);
+      ctx.lineTo(ballX + F * 1.1, cy - ballR - 8);
+      ctx.stroke();
+      // arrowhead
+      ctx.beginPath();
+      const dir = F > 0 ? 1 : -1;
+      ctx.moveTo(ballX + F * 1.1, cy - ballR - 8);
+      ctx.lineTo(ballX + F * 1.1 - dir * 8, cy - ballR - 14);
+      ctx.lineTo(ballX + F * 1.1 - dir * 8, cy - ballR - 2);
+      ctx.fill();
+      ctx.fillStyle = clr.red;
+      ctx.font = "10px 'DM Mono'";
+      ctx.fillText('F = −kx', ballX + F * 0.4 - 20, cy - ballR - 20);
+    }
+
+    // Ball
+    const grad = ctx.createRadialGradient(ballX - 4, cy - 5, 2, ballX, cy, ballR);
+    grad.addColorStop(0, '#a0fff0');
+    grad.addColorStop(1, '#1a8070');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(ballX, cy, ballR, 0, Math.PI * 2);
+    ctx.fill();
+
+    t += 0.025;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ─── ENERGY CANVAS ────────────────────────────────────────
+(function energyGraph() {
+  const c = setupCanvas('energy-canvas');
+  if (!c) return;
+  const { canvas, ctx } = c;
+  const W = canvas.width, H = canvas.height;
+  const A = W * 0.35, cx = W / 2, topPad = 20, botPad = 30;
+  const graphH = H - topPad - botPad;
+
+  // Axes
+  ctx.strokeStyle = clr.muted;
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(cx - A - 20, topPad); ctx.lineTo(cx + A + 20, topPad); ctx.stroke(); // Em
+  drawAxes(ctx, W, H, cx, H - botPad);
+
+  ctx.fillStyle = clr.muted;
+  ctx.font = "10px 'DM Mono'";
+  ctx.fillText('−A', cx - A - 8, H - 10);
+  ctx.fillText('+A', cx + A - 8, H - 10);
+  ctx.fillText('x=0', cx - 14, H - 10);
+  ctx.fillText('E (J)', 10, topPad + 5);
+
+  const maxE = graphH * 0.85;
+
+  // Em (constant)
+  ctx.strokeStyle = clr.yellow;
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath();
+  ctx.moveTo(cx - A - 15, topPad + (graphH - maxE));
+  ctx.lineTo(cx + A + 15, topPad + (graphH - maxE));
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = clr.yellow;
+  ctx.font = "10px 'DM Mono'";
+  ctx.fillText('Em = ½kA²', cx + A - 55, topPad + (graphH - maxE) - 6);
+
+  // Ep = ½kx² → parabola
+  ctx.strokeStyle = clr.red;
+  ctx.lineWidth = 2.5;
+  ctx.shadowColor = clr.red;
+  ctx.shadowBlur = 5;
+  ctx.beginPath();
+  for (let x = -A; x <= A; x += 1) {
+    const ep = maxE * (x * x) / (A * A);
+    const py = topPad + (graphH - ep);
+    x === -A ? ctx.moveTo(cx + x, py) : ctx.lineTo(cx + x, py);
+  }
+  ctx.stroke();
+
+  // Ec = ½k(A²-x²)
+  ctx.strokeStyle = clr.accent;
+  ctx.shadowColor = clr.accent;
+  ctx.beginPath();
+  for (let x = -A; x <= A; x += 1) {
+    const ec = maxE * (1 - (x * x) / (A * A));
+    const py = topPad + (graphH - ec);
+    x === -A ? ctx.moveTo(cx + x, py) : ctx.lineTo(cx + x, py);
+  }
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // Legend
+  ctx.fillStyle = clr.accent;
+  ctx.fillRect(10, H - 70, 20, 2);
+  ctx.font = "10px 'DM Mono'"; ctx.fillText('Ec = ½k(A²−x²)', 36, H - 65);
+  ctx.fillStyle = clr.red;
+  ctx.fillRect(10, H - 50, 20, 2);
+  ctx.fillText('Ep = ½kx²', 36, H - 45);
+  ctx.fillStyle = clr.yellow;
+  ctx.setLineDash([5,3]);
+  ctx.beginPath(); ctx.moveTo(10, H - 27); ctx.lineTo(30, H - 27); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillText('Em = constante', 36, H - 24);
+})();
+
+// ─── SPRING CANVAS ────────────────────────────────────────
+(function springAnim() {
+  const c = setupCanvas('spring-canvas');
+  if (!c) return;
+  const { canvas, ctx } = c;
+  const W = canvas.width, H = canvas.height;
+  const wallX = 25, cy = H / 2 + 10;
+  const ballR = 18, A = W * 0.28;
+  const centerX = wallX + A + 80;
+  let t = 0;
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Wall
+    ctx.fillStyle = clr.muted;
+    ctx.fillRect(0, cy - 60, wallX, 120);
+    for (let y = cy - 55; y < cy + 60; y += 12) {
+      ctx.strokeStyle = 'rgba(78,240,192,0.12)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(wallX, y + 8); ctx.stroke();
+    }
+
+    // Floor
+    ctx.fillStyle = 'rgba(58,74,85,0.4)';
+    ctx.fillRect(wallX, cy + ballR, W - wallX, 3);
+
+    const x = A * Math.cos(0.75 * t);
+    const ballX = centerX + x;
+
+    // Spring
+    ctx.strokeStyle = 'rgba(78,240,192,0.8)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    const sStart = wallX, sEnd = ballX - ballR;
+    const segs = 18;
+    ctx.moveTo(sStart, cy);
+    for (let s = 1; s <= segs; s++) {
+      const px = sStart + (sEnd - sStart) * (s / segs);
+      const py = cy + (s % 2 === 0 ? 10 : -10);
+      ctx.lineTo(px, py);
+    }
+    ctx.lineTo(sEnd, cy);
+    ctx.stroke();
+
+    // Ball
+    const g = ctx.createRadialGradient(ballX - 5, cy - 6, 2, ballX, cy, ballR);
+    g.addColorStop(0, '#b0fff0');
+    g.addColorStop(1, '#1a6060');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(ballX, cy, ballR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Position indicator
+    ctx.strokeStyle = 'rgba(240,192,64,0.5)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([3,4]);
+    ctx.beginPath(); ctx.moveTo(centerX, cy - ballR - 10); ctx.lineTo(centerX, cy + ballR + 15); ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = clr.muted;
+    ctx.font = "10px 'DM Mono'";
+    ctx.fillText('eq.', centerX - 8, cy + ballR + 26);
+
+    t += 0.025;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ─── PENDULUM CANVAS ─────────────────────────────────────
+(function pendulumAnim() {
+  const c = setupCanvas('pendulum-canvas');
+  if (!c) return;
+  const { canvas, ctx } = c;
+  const W = canvas.width, H = canvas.height;
+  const pivotX = W / 2, pivotY = 30;
+  const L = H * 0.62, ballR = 14;
+  const maxAngle = 0.28;
+  let t = 0;
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Ceiling
+    ctx.fillStyle = clr.muted;
+    ctx.fillRect(pivotX - 60, 0, 120, 6);
+
+    const angle = maxAngle * Math.cos(t);
+    const bx = pivotX + L * Math.sin(angle);
+    const by = pivotY + L * Math.cos(angle);
+
+    // Ghost trail
+    for (let i = 1; i <= 10; i++) {
+      const a0 = maxAngle * Math.cos(t - i * 0.04);
+      ctx.beginPath();
+      ctx.arc(pivotX + L * Math.sin(a0), pivotY + L * Math.cos(a0), ballR, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(78,240,192,${0.04 * (10 - i)})`;
+      ctx.fill();
+    }
+
+    // String
+    ctx.strokeStyle = 'rgba(220,232,240,0.6)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(pivotX, pivotY); ctx.lineTo(bx, by); ctx.stroke();
+
+    // Length label
+    ctx.fillStyle = clr.muted;
+    ctx.font = "11px 'DM Mono'";
+    ctx.fillText('L', (pivotX + bx) / 2 + 8, (pivotY + by) / 2);
+
+    // Angle arc
+    ctx.strokeStyle = 'rgba(240,192,64,0.4)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(pivotX, pivotY, 35, Math.PI / 2 - maxAngle, Math.PI / 2);
+    ctx.stroke();
+    ctx.fillStyle = clr.yellow;
+    ctx.font = "10px 'DM Mono'";
+    ctx.fillText('θ', pivotX + 18, pivotY + 28);
+
+    // Equilibrium line
+    ctx.strokeStyle = 'rgba(78,240,192,0.15)';
+    ctx.setLineDash([4,5]);
+    ctx.beginPath(); ctx.moveTo(pivotX, pivotY); ctx.lineTo(pivotX, pivotY + L + 20); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Ball
+    const gb = ctx.createRadialGradient(bx - 4, by - 5, 2, bx, by, ballR);
+    gb.addColorStop(0, '#d0e8ff');
+    gb.addColorStop(1, '#203560');
+    ctx.fillStyle = gb;
+    ctx.beginPath(); ctx.arc(bx, by, ballR, 0, Math.PI * 2); ctx.fill();
+
+    // Pivot
+    ctx.fillStyle = clr.accent;
+    ctx.beginPath(); ctx.arc(pivotX, pivotY, 5, 0, Math.PI * 2); ctx.fill();
+
+    // Formula
+    ctx.fillStyle = 'rgba(78,240,192,0.7)';
+    ctx.font = "11px 'DM Mono'";
+    ctx.fillText('T = 2π√(L/g)', 10, H - 15);
+
+    t += 0.022;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ─── DAMPED CANVAS ───────────────────────────────────────
+(function dampedGraph() {
+  const c = setupCanvas('damped-canvas');
+  if (!c) return;
+  const { canvas, ctx } = c;
+  const W = canvas.width, H = canvas.height;
+  const cy = H / 2, A0 = H * 0.38;
+  const gamma = 0.4;
+
+  drawAxes(ctx, W, H, 40, cy);
+
+  ctx.fillStyle = clr.muted;
+  ctx.font = "10px 'DM Mono'";
+  ctx.fillText('x(t)', 8, 14);
+  ctx.fillText('t →', W - 26, cy - 8);
+
+  // Envelope
+  ['top', 'bot'].forEach(side => {
+    ctx.strokeStyle = 'rgba(240,96,96,0.3)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4,5]);
+    ctx.beginPath();
+    for (let i = 40; i < W; i++) {
+      const t0 = (i - 40) / (W - 50) * 10;
+      const env = A0 * Math.exp(-gamma * t0) * (side === 'top' ? 1 : -1);
+      i === 40 ? ctx.moveTo(i, cy - env) : ctx.lineTo(i, cy - env);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  });
+
+  // Damped wave
+  ctx.strokeStyle = clr.accent;
+  ctx.lineWidth = 2;
+  ctx.shadowColor = clr.accent;
+  ctx.shadowBlur = 4;
+  ctx.beginPath();
+  for (let i = 40; i < W; i++) {
+    const t0 = (i - 40) / (W - 50) * 10;
+    const y = cy - A0 * Math.exp(-gamma * t0) * Math.cos(3 * t0);
+    i === 40 ? ctx.moveTo(i, y) : ctx.lineTo(i, y);
+  }
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  ctx.fillStyle = clr.accent;
+  ctx.font = "10px 'DM Mono'";
+  ctx.fillText('x(t) = A₀·e⁻ᵞᵗ·cos(ω\'t)', 45, 18);
+})();
+
+// ─── SCROLL REVEAL ────────────────────────────────────────
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
